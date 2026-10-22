@@ -17,7 +17,9 @@ public class Bala : MonoBehaviour
 
     [Header("Empuje")]
     [SerializeField] private float fuerzaEmpujeBase = 8f;
-
+    public int MaxEnemigosBase => maxEnemigos;
+    public float FuerzaEmpujeBase => fuerzaEmpujeBase;
+    public float AlcanceBase => alcanceBase;
     private Rigidbody2D rb;
     private Vector3 escalaBase;
     private Vector2 posicionInicial;

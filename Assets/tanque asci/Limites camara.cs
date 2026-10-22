@@ -13,6 +13,8 @@ public class LimitesCamara : MonoBehaviour
     private Vector2 Mitad => new Vector2(camara.orthographicSize * camara.aspect, camara.orthographicSize);
     public Vector2 Min => (Vector2)camara.transform.position - Mitad;
     public Vector2 Max => (Vector2)camara.transform.position + Mitad;
+    // Tamaño del área de juego una vez termine el zoom (ancho, alto)
+    public Vector2 AreaObjetivo => new Vector2(tamanoObjetivo * 2f * camara.aspect, tamanoObjetivo * 2f);
 
     private void Awake()
     {

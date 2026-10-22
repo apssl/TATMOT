@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 
 public class movimientotanque : MonoBehaviour
 {
+
     [Header("Movimiento")]
     [SerializeField] private float velocidadMaxima = 5f;
     [SerializeField] private float aceleracion = 20f;
@@ -31,6 +32,15 @@ public class movimientotanque : MonoBehaviour
     private Rigidbody2D rb;
     private Vector2 movimiento;
     private float proximoDisparo;
+    private Bala BalaBase => bulletPrefab != null ? bulletPrefab.GetComponent<Bala>() : null;
+
+    public float VelocidadMaxima => velocidadMaxima;
+    public float Aceleracion => aceleracion;
+    public float DisparosPorSegundo => disparosPorSegundo;
+    public float EscalaBala => escalaBala;
+    public int PerforacionTotal => (BalaBase != null ? BalaBase.MaxEnemigosBase : 0) + perforacionExtra;
+    public float EmpujeTotal => (BalaBase != null ? BalaBase.FuerzaEmpujeBase : 0f) + empujeExtra;
+    public float AlcanceTotal => (BalaBase != null ? BalaBase.AlcanceBase : 0f) + alcanceExtra;
 
     private void Awake()
     {

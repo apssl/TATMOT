@@ -106,7 +106,10 @@ public class TiendaMejoras : MonoBehaviour
     public int CosteNuke => Mathf.RoundToInt(costeNukeBase * Mathf.Pow(multiplicadorNuke, usosNuke));
     public int Puntos => Puntuacion.Instancia != null ? Puntuacion.Instancia.Puntos : 0;
     public bool PuedePagar(int coste) => Puntos >= coste;
+    public int UsosReroll => usosReroll;
+    public int UsosNuke => usosNuke;
 
+    public DatosMejora Buscar(TipoMejora tipo) => mejoras.Find(m => m.tipo == tipo);
     public DatosMejora Oferta(int i)
     {
         if (oferta == null || i < 0 || i >= oferta.Length) return null;

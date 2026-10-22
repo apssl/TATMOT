@@ -19,7 +19,7 @@ public class SaludJugador : MonoBehaviour
 
     public event Action<float, float> VidaCambiada;   // (actual, máxima)
     public event Action Murio;
-
+    public float Regeneracion => regeneracionPorSegundo;
     public float VidaActual { get; private set; }
     public float VidaMaxima => vidaMaxima;
     public bool EstaMuerto { get; private set; }

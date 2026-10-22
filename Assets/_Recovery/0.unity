@@ -594,7 +594,7 @@ MonoBehaviour:
   vidaMaxima: 100
   regeneracionPorSegundo: 3
   retrasoRegeneracion: 2
-  duracionInvulnerable: 0.35
+  duracionInvulnerable: 0.75
   spritesParpadeo: []
   frecuenciaParpadeo: 20
 --- !u!1 &363924414
@@ -995,7 +995,7 @@ Camera:
   far clip plane: 1000
   field of view: 34
   orthographic: 1
-  orthographic size: 5
+  orthographic size: 6.5
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -1274,11 +1274,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TiendaUI
   colorFondo: {r: 0.01, g: 0.04, b: 0.07, a: 0.85}
+  colorPanel: {r: 0.03, g: 0.09, b: 0.13, a: 0.95}
   colorTarjeta: {r: 0.04, g: 0.14, b: 0.2, a: 1}
   colorNuke: {r: 0.4, g: 0.08, b: 0.08, a: 1}
   colorAcento: {r: 0.35, g: 0.95, b: 1, a: 1}
   colorPuntos: {r: 1, g: 0.85, b: 0.3, a: 1}
   colorSinFondos: {r: 1, g: 0.4, b: 0.4, a: 1}
+  desplazamientoX: 280
+  visibleAlInicio: 0
 --- !u!114 &796043607
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1309,7 +1312,7 @@ MonoBehaviour:
   - tipo: 2
     nombre: "Perforaci\xF3n"
     descripcion: Las balas atraviesan +{0} enemigo
-    valor: 1
+    valor: 3
     costeBase: 9
     multiplicadorCoste: 1.6
     nivelMaximo: 6
@@ -1330,7 +1333,7 @@ MonoBehaviour:
   - tipo: 5
     nombre: Balas grandes
     descripcion: "Tama\xF1o de las balas +{0}%"
-    valor: 15
+    valor: 30
     costeBase: 10
     multiplicadorCoste: 1.4
     nivelMaximo: 8
@@ -1344,21 +1347,21 @@ MonoBehaviour:
   - tipo: 7
     nombre: Pantalla
     descripcion: "M\xE1s \xE1rea de juego (+{0})"
-    valor: 2
-    costeBase: 35
-    multiplicadorCoste: 1.5
+    valor: 1.75
+    costeBase: 50
+    multiplicadorCoste: 2.5
     nivelMaximo: 6
   - tipo: 8
     nombre: Empuje
     descripcion: Empuje de las balas +{0}
-    valor: 0.5
+    valor: 1
     costeBase: 7
     multiplicadorCoste: 1.4
     nivelMaximo: 8
   - tipo: 9
     nombre: Alcance
     descripcion: Alcance de las balas +{0}
-    valor: 1
+    valor: 1.5
     costeBase: 9
     multiplicadorCoste: 1.4
     nivelMaximo: 8

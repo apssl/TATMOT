@@ -1,19 +1,32 @@
+using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(TiendaMejoras))]
 public class TiendaUI : MonoBehaviour
 {
     [Header("Colores")]
     [SerializeField] private Color colorFondo = new Color(0.01f, 0.04f, 0.07f, 0.85f);
+    [SerializeField] private Color colorPanel = new Color(0.03f, 0.09f, 0.13f, 0.95f);
     [SerializeField] private Color colorTarjeta = new Color(0.04f, 0.14f, 0.2f, 1f);
     [SerializeField] private Color colorNuke = new Color(0.4f, 0.08f, 0.08f, 1f);
     [SerializeField] private Color colorAcento = new Color(0.35f, 0.95f, 1f, 1f);
     [SerializeField] private Color colorPuntos = new Color(1f, 0.85f, 0.3f, 1f);
     [SerializeField] private Color colorSinFondos = new Color(1f, 0.4f, 0.4f, 1f);
+
+    [Header("Distribución")]
+    [SerializeField] private float desplazamientoX = 280f;   // empuja la tienda a la derecha para dejar sitio al panel
+    [Header("Estadísticas")]
+    [SerializeField] private bool visibleAlInicio = false;
+
+    private GameObject panelStats;
+    private RectTransform contenido;
+    private bool statsVisibles;
+    private float proximoRefresco;
 
     private class Tarjeta
     {
@@ -22,15 +35,20 @@ public class TiendaUI : MonoBehaviour
     }
 
     private TiendaMejoras tienda;
+    private movimientotanque tanque;
+    private SaludJugador salud;
+
     private GameObject raiz;
     private Tarjeta[] tarjetas;
     private TMP_Text textoPuntos, etiquetaReroll, etiquetaNuke, subtextoNuke;
+    private TMP_Text colNombres, colNiveles, colValores;
     private Button botonReroll, botonNuke;
 
     private void Awake()
     {
         tienda = GetComponent<TiendaMejoras>();
         AsegurarEventSystem();
+        statsVisibles = visibleAlInicio;
         ConstruirUI();
         raiz.SetActive(false);
     }
@@ -49,7 +67,6 @@ public class TiendaUI : MonoBehaviour
 
     private void Mostrar(bool abierta) { raiz.SetActive(abierta); }
 
-    // Para que los botones funcionen con el nuevo Input System
     private void AsegurarEventSystem()
     {
         EventSystem es = FindFirstObjectByType<EventSystem>();
@@ -86,33 +103,93 @@ public class TiendaUI : MonoBehaviour
         Estirar(fondo.rectTransform);
         raiz = fondo.gameObject;
 
-        TMP_Text titulo = CrearTexto("Titulo", raiz.transform, "TIENDA", 64, colorAcento, new Vector2(0, 440), new Vector2(800, 90));
+        ConstruirPanelEstadisticas(canvasGO.transform);
+
+        // Todo lo de la tienda cuelga de un contenedor desplazado a la derecha
+        contenido = Crear("Contenido", raiz.transform);
+        Colocar(contenido, new Vector2(statsVisibles ? desplazamientoX : 0f, 0f), Vector2.zero);
+        Transform c = contenido;
+
+        TMP_Text titulo = CrearTexto("Titulo", c, "TIENDA", 64, colorAcento, new Vector2(0, 440), new Vector2(800, 90));
         titulo.fontStyle = FontStyles.Bold;
-        textoPuntos = CrearTexto("Puntos", raiz.transform, "", 40, colorPuntos, new Vector2(0, 370), new Vector2(800, 60));
-        CrearTexto("Ayuda", raiz.transform, "ESPACIO para cerrar", 26, new Color(0.55f, 0.65f, 0.7f), new Vector2(0, -515), new Vector2(800, 40));
+        textoPuntos = CrearTexto("Puntos", c, "", 40, colorPuntos, new Vector2(0, 370), new Vector2(800, 60));
+        CrearTexto("Ayuda", c, "ESPACIO para cerrar", 26, new Color(0.55f, 0.65f, 0.7f), new Vector2(0, -515), new Vector2(800, 40));
 
         tarjetas = new Tarjeta[tienda.Ranuras];
         float separacion = 420f;
         for (int i = 0; i < tarjetas.Length; i++)
         {
             float x = (i - (tarjetas.Length - 1) / 2f) * separacion;
-            tarjetas[i] = CrearTarjeta(i, new Vector2(x, 60f));
+            tarjetas[i] = CrearTarjeta(i, c, new Vector2(x, 60f));
         }
 
-        botonReroll = CrearBoton("Reroll", raiz.transform, new Vector2(-260, -400), new Vector2(400, 90), colorTarjeta);
+        botonReroll = CrearBoton("Reroll", c, new Vector2(-260, -400), new Vector2(400, 90), colorTarjeta);
         etiquetaReroll = CrearTexto("Texto", botonReroll.transform, "", 38, Color.white, Vector2.zero, new Vector2(380, 80));
         botonReroll.onClick.AddListener(() => tienda.Reroll());
 
-        botonNuke = CrearBoton("Nuke", raiz.transform, new Vector2(260, -400), new Vector2(400, 90), colorNuke);
+        botonNuke = CrearBoton("Nuke", c, new Vector2(260, -400), new Vector2(400, 90), colorNuke);
         etiquetaNuke = CrearTexto("Texto", botonNuke.transform, "", 38, Color.white, Vector2.zero, new Vector2(380, 80));
         botonNuke.onClick.AddListener(() => tienda.Nuke());
-        subtextoNuke = CrearTexto("SubNuke", raiz.transform, "", 24, new Color(0.75f, 0.6f, 0.6f), new Vector2(260, -465), new Vector2(600, 36));
+        subtextoNuke = CrearTexto("SubNuke", c, "", 24, new Color(0.75f, 0.6f, 0.6f), new Vector2(260, -465), new Vector2(600, 36));
     }
 
-    private Tarjeta CrearTarjeta(int indice, Vector2 pos)
+    private void ConstruirPanelEstadisticas(Transform padre)
+    {
+        Image panel = CrearImagen("PanelEstadisticas", padre, colorPanel);
+        panelStats = panel.gameObject;
+        panelStats.SetActive(statsVisibles);
+        Colocar(panel.rectTransform, new Vector2(-660f, 0f), new Vector2(560f, 940f));
+
+        Outline borde = panel.gameObject.AddComponent<Outline>();
+        borde.effectColor = new Color(colorAcento.r, colorAcento.g, colorAcento.b, 0.45f);
+        borde.effectDistance = new Vector2(2f, -2f);
+
+        TMP_Text titulo = CrearTexto("TituloStats", panel.transform, "ESTADÍSTICAS", 38, colorAcento,
+                                     new Vector2(0f, 410f), new Vector2(520f, 60f));
+        titulo.fontStyle = FontStyles.Bold;
+
+        colNombres = CrearColumna("Nombres", panel.transform, -150f, 230f, TextAlignmentOptions.TopLeft,
+                                  new Color(0.78f, 0.88f, 0.92f));
+        colNiveles = CrearColumna("Niveles", panel.transform, 20f, 110f, TextAlignmentOptions.Top,
+                                  new Color(0.6f, 0.72f, 0.78f));
+        colValores = CrearColumna("Valores", panel.transform, 172.5f, 195f, TextAlignmentOptions.TopRight,
+                                  Color.white);
+    }
+    private void Update()
+    {
+        if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
+            AlternarEstadisticas();
+
+        // Con el panel abierto se actualiza varias veces por segundo, también con el juego pausado
+        if (statsVisibles && Time.unscaledTime >= proximoRefresco)
+        {
+            proximoRefresco = Time.unscaledTime + 0.2f;
+            ActualizarEstadisticas();
+        }
+    }
+
+    private void AlternarEstadisticas()
+    {
+        statsVisibles = !statsVisibles;
+        panelStats.SetActive(statsVisibles);
+        contenido.anchoredPosition = new Vector2(statsVisibles ? desplazamientoX : 0f, 0f);
+        if (statsVisibles) ActualizarEstadisticas();
+    }
+
+    private TMP_Text CrearColumna(string nombre, Transform padre, float x, float ancho,
+                                  TextAlignmentOptions alineacion, Color color)
+    {
+        TMP_Text t = CrearTexto(nombre, padre, "", 26, color, new Vector2(x, -40f), new Vector2(ancho, 800f));
+        t.alignment = alineacion;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.overflowMode = TextOverflowModes.Overflow;
+        return t;
+    }
+
+    private Tarjeta CrearTarjeta(int indice, Transform padre, Vector2 pos)
     {
         Tarjeta t = new Tarjeta();
-        t.boton = CrearBoton("Tarjeta" + indice, raiz.transform, pos, new Vector2(380, 460), colorTarjeta);
+        t.boton = CrearBoton("Tarjeta" + indice, padre, pos, new Vector2(380, 460), colorTarjeta);
         Transform p = t.boton.transform;
 
         t.nombre = CrearTexto("Nombre", p, "", 40, colorAcento, new Vector2(0, 170), new Vector2(340, 60));
@@ -150,7 +227,9 @@ public class TiendaUI : MonoBehaviour
         botonNuke.interactable = puedeNuke;
         subtextoNuke.text = (SpawnerEnemigos.Instancia != null && SpawnerEnemigos.Instancia.HayMasTipos)
             ? "Borra los enemigos y desbloquea uno nuevo"
-            : "Borra los enemigos de la pantalla";
+            : "Borra todos los enemigos";
+
+        if (statsVisibles) ActualizarEstadisticas();
     }
 
     private void ActualizarTarjeta(int i)
@@ -172,20 +251,85 @@ public class TiendaUI : MonoBehaviour
         t.nivel.text = "Nivel " + m.nivel + (m.MuestraMaximo ? " / " + m.nivelMaximo : "");
         t.descripcion.text = m.Texto;
 
-        if (tienda.Vendida(i))
+        int c = m.Coste;
+        bool puede = tienda.PuedePagar(c);
+        t.coste.text = c.ToString();
+        t.coste.color = puede ? colorPuntos : colorSinFondos;
+        t.boton.interactable = puede;
+    }
+
+    // Estadísticas ------------------------------------------------------------
+
+    private void ActualizarEstadisticas()
+    {
+        if (tanque == null) tanque = FindFirstObjectByType<movimientotanque>();
+        if (salud == null) salud = FindFirstObjectByType<SaludJugador>();
+
+        StringBuilder n = new StringBuilder();   // nombres
+        StringBuilder l = new StringBuilder();   // niveles
+        StringBuilder v = new StringBuilder();   // valores
+        string hex = ColorUtility.ToHtmlStringRGB(colorAcento);
+        bool primero = true;
+
+        void Seccion(string titulo)
         {
-            t.coste.text = "COMPRADA";
-            t.coste.color = colorAcento;
-            t.boton.interactable = false;
+            if (!primero) { n.Append('\n'); l.Append('\n'); v.Append('\n'); }   // línea en blanco entre secciones
+            primero = false;
+            n.Append("<b><color=#").Append(hex).Append('>').Append(titulo).Append("</color></b>\n");
+            l.Append('\n');
+            v.Append('\n');
         }
-        else
+
+        void Fila(string nombre, string valor, TipoMejora? tipo = null)
         {
-            int c = m.Coste;
-            bool puede = tienda.PuedePagar(c);
-            t.coste.text = c.ToString();
-            t.coste.color = puede ? colorPuntos : colorSinFondos;
-            t.boton.interactable = puede;
+            n.Append(nombre).Append('\n');
+            l.Append(tipo.HasValue ? TextoNivel(tienda.Buscar(tipo.Value)) : "").Append('\n');
+            v.Append(valor).Append('\n');
         }
+
+        if (tanque != null)
+        {
+            Seccion("MOVIMIENTO");
+            Fila("Velocidad", tanque.VelocidadMaxima.ToString("0.0"), TipoMejora.VelocidadMaxima);
+            Fila("Aceleración", tanque.Aceleracion.ToString("0.0"), TipoMejora.Aceleracion);
+
+            Seccion("DISPARO");
+            Fila("Cadencia", tanque.DisparosPorSegundo.ToString("0.00") + "/s", TipoMejora.Cadencia);
+            Fila("Perforación", tanque.PerforacionTotal.ToString(), TipoMejora.Perforacion);
+            Fila("Tamaño balas", Mathf.RoundToInt(tanque.EscalaBala * 100f) + "%", TipoMejora.TamanoBalas);
+            Fila("Empuje", tanque.EmpujeTotal.ToString("0.0"), TipoMejora.Empuje);
+            Fila("Alcance", tanque.AlcanceTotal.ToString("0.0") + " u", TipoMejora.Alcance);
+        }
+
+        if (salud != null)
+        {
+            Seccion("SUPERVIVENCIA");
+            Fila("Vida", Mathf.CeilToInt(salud.VidaActual) + " / " + Mathf.CeilToInt(salud.VidaMaxima), TipoMejora.VidaMaxima);
+            Fila("Regeneración", salud.Regeneracion.ToString("0.0") + "/s", TipoMejora.Regeneracion);
+        }
+
+        if (LimitesCamara.Instancia != null)
+        {
+            Vector2 area = LimitesCamara.Instancia.AreaObjetivo;
+            Seccion("CÁMARA");
+            Fila("Área de juego", area.x.ToString("0.0") + " × " + area.y.ToString("0.0"), TipoMejora.TamanoPantalla);
+        }
+
+        Seccion("PARTIDA");
+        Fila("Tiempo", Cronometro.Instancia != null ? Cronometro.Formatear(Cronometro.Instancia.Tiempo) : "-");
+        Fila("Nukes usadas", tienda.UsosNuke.ToString());
+        Fila("Rerolls usados", tienda.UsosReroll.ToString());
+
+        colNombres.text = n.ToString();
+        colNiveles.text = l.ToString();
+        colValores.text = v.ToString();
+    }
+
+    private string TextoNivel(DatosMejora m)
+    {
+        if (m == null) return "-";
+        if (m.EnMaximo) return "<color=#" + ColorUtility.ToHtmlStringRGB(colorPuntos) + ">MAX</color>";
+        return "Nv " + m.nivel + (m.MuestraMaximo ? "/" + m.nivelMaximo : "");
     }
 
     // Utilidades de UI -------------------------------------------------------

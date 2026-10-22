@@ -281,11 +281,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9da38e856af3604f80d7ad6023faeb6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::balatanque
-  velocidad: 12
-  tiempoVida: 2
+  velocidad: 20
+  alcanceBase: 7
+  inicioEncogimiento: 0
+  tiempoVidaMaximo: 10
   maxEnemigos: 2
-  fuerzaEmpuje: 20
   tagEnemigo: Enemigo
+  fuerzaEmpujeBase: 8
 --- !u!58 &7557720234828176047
 CircleCollider2D:
   m_ObjectHideFlags: 0
