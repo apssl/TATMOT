@@ -4,8 +4,15 @@ using UnityEngine;
 public class FondoAbstracto : MonoBehaviour
 {
     [SerializeField] private Camera cam;
-    [SerializeField] private float distancia = 20f;   // por detrás de todo
-    [SerializeField] private float margen = 1.05f;    // cubre un poco más que la pantalla
+    [SerializeField] private float distancia = 20f;
+    [SerializeField] private float margen = 1.05f;
+    [SerializeField] private bool usarPaletaDeAjustes = true;
+
+    private static readonly int IdOscuro = Shader.PropertyToID("_ColorOscuro");
+    private static readonly int IdMedio = Shader.PropertyToID("_ColorMedio");
+    private static readonly int IdBrillo = Shader.PropertyToID("_ColorBrillo");
+    private static readonly int IdAcento = Shader.PropertyToID("_ColorAcento");
+    private static readonly int IdAspect = Shader.PropertyToID("_Aspect");
 
     private Renderer rend;
     private MaterialPropertyBlock bloque;
@@ -30,7 +37,17 @@ public class FondoAbstracto : MonoBehaviour
         transform.localScale = new Vector3(alto * cam.aspect, alto, 1f);
 
         rend.GetPropertyBlock(bloque);
-        bloque.SetFloat("_Aspect", cam.aspect);
+        bloque.SetFloat(IdAspect, cam.aspect);
+
+        if (usarPaletaDeAjustes)
+        {
+            PaletaColores p = Ajustes.PaletaActual;
+            bloque.SetColor(IdOscuro, p.fondoOscuro);
+            bloque.SetColor(IdMedio, p.fondoMedio);
+            bloque.SetColor(IdBrillo, p.fondoBrillo);
+            bloque.SetColor(IdAcento, p.fondoAcento);
+        }
+
         rend.SetPropertyBlock(bloque);
     }
 }

@@ -1298,7 +1298,7 @@ MonoBehaviour:
   - tipo: 0
     nombre: Velocidad
     descripcion: "Velocidad m\xE1xima +{0}"
-    valor: 0.6
+    valor: 0.75
     costeBase: 10
     multiplicadorCoste: 1.35
     nivelMaximo: 8
@@ -1326,7 +1326,7 @@ MonoBehaviour:
   - tipo: 4
     nombre: "Regeneraci\xF3n"
     descripcion: +{0} de vida por segundo
-    valor: 1
+    valor: 1.25
     costeBase: 10
     multiplicadorCoste: 1.4
     nivelMaximo: 8
@@ -1361,7 +1361,7 @@ MonoBehaviour:
   - tipo: 9
     nombre: Alcance
     descripcion: Alcance de las balas +{0}
-    valor: 1.5
+    valor: 2
     costeBase: 9
     multiplicadorCoste: 1.4
     nivelMaximo: 8
@@ -1946,6 +1946,7 @@ MonoBehaviour:
   cam: {fileID: 0}
   distancia: 20
   margen: 1.05
+  usarPaletaDeAjustes: 1
 --- !u!23 &1558885771
 MeshRenderer:
   m_ObjectHideFlags: 0

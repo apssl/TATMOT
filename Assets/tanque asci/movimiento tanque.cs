@@ -107,7 +107,11 @@ public class movimientotanque : MonoBehaviour
         if (sonidosDisparo == null || sonidosDisparo.Length == 0 || audioSource == null) return;
         AudioClip clip = sonidosDisparo[Random.Range(0, sonidosDisparo.Length)];
         audioSource.pitch = Random.Range(rangoPitch.x, rangoPitch.y);
-        audioSource.PlayOneShot(clip, volumenDisparo);
+        audioSource.PlayOneShot(clip, volumenDisparo * Ajustes.VolumenEfectos);
+    }
+    private void Start()
+    {
+        Ajustes.Tintar(gameObject, Ajustes.PaletaActual.tanque);
     }
 
     // ---- Mejoras (las llama la tienda) ----

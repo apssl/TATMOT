@@ -94,6 +94,7 @@ public class SpawnerEnemigos : MonoBehaviour
                          + dir * (distanciaBorde + Random.Range(margenMinimo, margenMaximo));
 
         GameObject enemigo = Instantiate(tipo.prefab, posicion, Quaternion.identity);
+        Ajustes.Tintar(enemigo, Ajustes.PaletaActual.enemigos);
         enemigo.AddComponent<AvisoMuerteEnemigo>().Iniciar(this);
         enemigosVivos++;
 
