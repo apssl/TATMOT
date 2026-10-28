@@ -51,8 +51,8 @@ Material:
     - _ZWrite: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _ColorAcento: {r: 0, g: 0, b: 1, a: 1}
-    - _ColorBrillo: {r: 0, g: 1, b: 0, a: 1}
+    - _ColorAcento: {r: 0.00000011920929, g: 0.98039216, b: 0, a: 1}
+    - _ColorBrillo: {r: 0, g: 0, b: 1, a: 1}
     - _ColorMedio: {r: 1, g: 0, b: 0, a: 1}
     - _ColorOscuro: {r: 0, g: 0, b: 0, a: 1}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}

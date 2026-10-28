@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System.Collections.Generic;
 [RequireComponent(typeof(Rigidbody2D))]
 public class Bala : MonoBehaviour
 {
@@ -26,11 +26,24 @@ public class Bala : MonoBehaviour
     private float alcance;
     private float fuerzaEmpuje;
     private int enemigosGolpeados;
+    // Balas vivas (las lee el gestor de humo)
+    public static readonly List<Bala> Activas = new List<Bala>();
+
+    [Header("Dispersión de humo")]
+    [SerializeField] private float radioDispersionBase = 1.1f;
+    private float escalaInicialX = 1f;
+
+    public float RadioDispersion => radioDispersionBase * transform.localScale.x / escalaInicialX;
+    public Vector2 Velocidad => rb != null ? rb.linearVelocity : Vector2.zero;
+
+    private void OnEnable() { Activas.Add(this); }
+    private void OnDisable() { Activas.Remove(this); }
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         escalaBase = transform.localScale;
+        escalaInicialX = Mathf.Max(0.0001f, transform.localScale.x);
         alcance = alcanceBase;
         fuerzaEmpuje = fuerzaEmpujeBase;
     }

@@ -27,6 +27,9 @@ public class FondoAbstracto : MonoBehaviour
 
     private void LateUpdate()
     {
+        Ajustes.FondoOscuroEnUso = usarPaletaDeAjustes
+    ? Ajustes.PaletaActual.fondoOscuro
+    : rend.sharedMaterial.GetColor(IdOscuro);
         if (cam == null) return;
 
         Transform ct = cam.transform;

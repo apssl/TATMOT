@@ -60,7 +60,10 @@ public static class Ajustes
     }
 
     public static PaletaColores PaletaActual => Paletas[IndicePaleta];
+    // Lo rellena FondoAbstracto cada frame con el color oscuro que está usando de verdad
+    public static Color? FondoOscuroEnUso;
 
+    public static Color ColorOscuroFondo => FondoOscuroEnUso ?? PaletaActual.fondoOscuro;
     public static float VolumenEfectos
     {
         get

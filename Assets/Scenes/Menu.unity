@@ -523,7 +523,7 @@ MonoBehaviour:
   cam: {fileID: 0}
   distancia: 20
   margen: 1.05
-  usarPaletaDeAjustes: 1
+  usarPaletaDeAjustes: 0
 --- !u!23 &2089085506
 MeshRenderer:
   m_ObjectHideFlags: 0

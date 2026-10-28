@@ -322,7 +322,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 7e7d686c0ae9e2341855add8f07842ff, type: 3}
   audioSource: {fileID: 194505982}
   rangoPitch: {x: 0.9, y: 1.1}
-  volumenDisparo: 0.8
+  volumenDisparo: 0
   margenBordes: 0.5
 --- !u!114 &194505980
 MonoBehaviour:
@@ -1228,6 +1228,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &751227798
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6116718746980696780, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+      propertyPath: m_Name
+      value: G
+      objectReference: {fileID: 0}
+    - target: {fileID: 7547728682945202456, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.1990631
+      objectReference: {fileID: 0}
+    - target: {fileID: 7547728682945202456, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2.0408654
+      objectReference: {fileID: 0}
+    - target: {fileID: 7547728682945202456, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7547728682945202456, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7547728682945202456, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7547728682945202456, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7547728682945202456, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7547728682945202456, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7547728682945202456, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7547728682945202456, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
 --- !u!1 &796043602
 GameObject:
   m_ObjectHideFlags: 0
@@ -1444,6 +1501,13 @@ MonoBehaviour:
     prefab: {fileID: 6013727462055261756, guid: b522ff09e861d8c4e872f1be01449bd5, type: 3}
     puntos: 5
     nukeRequerida: 2
+    intervaloInicial: 2
+    intervaloMinimo: 0.5
+    reduccionPorSpawn: 0
+  - nombre: G
+    prefab: {fileID: 6116718746980696780, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+    puntos: 5
+    nukeRequerida: 0
     intervaloInicial: 2
     intervaloMinimo: 0.5
     reduccionPorSpawn: 0
@@ -1912,6 +1976,93 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!1 &1429229185
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1429229186}
+  - component: {fileID: 1429229187}
+  m_Layer: 0
+  m_Name: Gestor humo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1429229186
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1429229185}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.21559, y: -0.88086, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1429229187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1429229185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 745b6f7ca3dc40b479871cf430a4e7a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GestorHumo
+  capas:
+  - nombre: Lejana
+    profundidad: 0.25
+    escalaMin: 4
+    escalaMax: 6.5
+    crecimiento: 1.6
+    alfaMax: 0.3
+    deriva: 0.5
+    brillo: 0.5
+    orden: 500
+    peso: 3
+  - nombre: Media
+    profundidad: 0.6
+    escalaMin: 3
+    escalaMax: 5.5
+    crecimiento: 1.5
+    alfaMax: 0.34
+    deriva: 1
+    brillo: 0.75
+    orden: 501
+    peso: 3
+  - nombre: Cercana
+    profundidad: 1
+    escalaMin: 2.5
+    escalaMax: 4.5
+    crecimiento: 1.4
+    alfaMax: 0.28
+    deriva: 1.6
+    brillo: 1
+    orden: 502
+    peso: 2
+  usarColorOscuroDelFondo: 1
+  colorHumo: {r: 0, g: 0, b: 0, a: 1}
+  maxBocanadas: 1000
+  vida: {x: 2, y: 10}
+  turbulencia: 0.8
+  rozamiento: 1.2
+  paralaje: 0.35
+  suavizadoParalaje: 5
+  fuerzaDispersion: 22
+  limpieza: 5
+  arrastreBala: 0.35
+  radioRelativoBocanada: 0.35
 --- !u!1 &1558885769
 GameObject:
   m_ObjectHideFlags: 0
@@ -2095,3 +2246,5 @@ SceneRoots:
   - {fileID: 1558885773}
   - {fileID: 796043605}
   - {fileID: 987221282}
+  - {fileID: 1429229186}
+  - {fileID: 751227798}
