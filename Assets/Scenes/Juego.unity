@@ -1506,9 +1506,9 @@ MonoBehaviour:
     reduccionPorSpawn: 0
   - nombre: G
     prefab: {fileID: 6116718746980696780, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
-    puntos: 5
-    nukeRequerida: 0
-    intervaloInicial: 2
+    puntos: 50
+    nukeRequerida: 3
+    intervaloInicial: 25
     intervaloMinimo: 0.5
     reduccionPorSpawn: 0
   maxEnemigosVivos: 10000
@@ -2097,7 +2097,7 @@ MonoBehaviour:
   cam: {fileID: 0}
   distancia: 20
   margen: 1.05
-  usarPaletaDeAjustes: 1
+  usarPaletaDeAjustes: 0
 --- !u!23 &1558885771
 MeshRenderer:
   m_ObjectHideFlags: 0
