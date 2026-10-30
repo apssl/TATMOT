@@ -111,6 +111,7 @@ public class movimientotanque : MonoBehaviour
     }
     private void Start()
     {
+        gameObject.AddComponent<SombraProyectada>();
         Ajustes.Tintar(gameObject, Ajustes.PaletaActual.tanque);
     }
 

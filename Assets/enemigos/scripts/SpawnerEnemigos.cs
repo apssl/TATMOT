@@ -95,6 +95,7 @@ public class SpawnerEnemigos : MonoBehaviour
 
         GameObject enemigo = Instantiate(tipo.prefab, posicion, Quaternion.identity);
         Ajustes.Tintar(enemigo, Ajustes.PaletaActual.enemigos);
+        if (tipo.sombra) enemigo.AddComponent<SombraProyectada>();
         enemigo.AddComponent<AvisoMuerteEnemigo>().Iniciar(this);
         enemigosVivos++;
 
@@ -133,6 +134,8 @@ public class AvisoMuerteEnemigo : MonoBehaviour
 [System.Serializable]
 public class TipoEnemigo
 {
+    [Tooltip("Si está activo, el enemigo proyecta sombra en el fondo")]
+    public bool sombra = true;
     public string nombre = "Enemigo";
     public GameObject prefab;
     public int puntos = 1;

@@ -1240,6 +1240,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: G
       objectReference: {fileID: 0}
+    - target: {fileID: 6116718746980696780, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7547728682945202456, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1.1990631
@@ -1476,35 +1480,40 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnerEnemigos
   tipos:
-  - nombre: A
+  - sombra: 1
+    nombre: A
     prefab: {fileID: 5182391467893755492, guid: 567ed3b3d9c0060438aa5c5987e81ac3, type: 3}
     puntos: 1
     nukeRequerida: 0
     intervaloInicial: 1
     intervaloMinimo: 0.5
     reduccionPorSpawn: 0
-  - nombre: O
+  - sombra: 1
+    nombre: O
     prefab: {fileID: 8321921291135811795, guid: 0d5c0c3c9c2f3f54cb375ed9a3050583, type: 3}
     puntos: 5
     nukeRequerida: 0
     intervaloInicial: 5
     intervaloMinimo: 0.5
     reduccionPorSpawn: 0
-  - nombre: Q
+  - sombra: 1
+    nombre: Q
     prefab: {fileID: 1059703570576999476, guid: c704672cadd584e44a2611a79c4d7b13, type: 3}
     puntos: 12
     nukeRequerida: 1
     intervaloInicial: 10
     intervaloMinimo: 0.5
     reduccionPorSpawn: 0
-  - nombre: V
+  - sombra: 1
+    nombre: V
     prefab: {fileID: 6013727462055261756, guid: b522ff09e861d8c4e872f1be01449bd5, type: 3}
     puntos: 5
     nukeRequerida: 2
     intervaloInicial: 2
     intervaloMinimo: 0.5
     reduccionPorSpawn: 0
-  - nombre: G
+  - sombra: 1
+    nombre: G
     prefab: {fileID: 6116718746980696780, guid: 4a9d65cb0940fe04d89e2e1da51510f2, type: 3}
     puntos: 50
     nukeRequerida: 3
@@ -2097,7 +2106,12 @@ MonoBehaviour:
   cam: {fileID: 0}
   distancia: 20
   margen: 1.05
-  usarPaletaDeAjustes: 0
+  usarPaletaDeAjustes: 1
+  intensidad: 0.25
+  profundidadLejana: 0.5
+  profundidadCercana: 1.2
+  suavizado: 4
+  usarRatonSiNoHayJugador: 1
 --- !u!23 &1558885771
 MeshRenderer:
   m_ObjectHideFlags: 0

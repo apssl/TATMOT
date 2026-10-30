@@ -43,6 +43,7 @@ Material:
     m_Floats:
     - _Aspect: 1.78
     - _Brillo: 0.3
+    - _CapaCercana: 0.6
     - _Distorsion: 1.94
     - _EnableExternalAlpha: 0
     - _Escala: 1.27
@@ -55,6 +56,8 @@ Material:
     - _ColorBrillo: {r: 0, g: 0, b: 1, a: 1}
     - _ColorMedio: {r: 1, g: 0, b: 0, a: 1}
     - _ColorOscuro: {r: 0, g: 0, b: 0, a: 1}
+    - _ParallaxCerca: {r: 0, g: 0, b: 0, a: 0}
+    - _ParallaxLejos: {r: 0, g: 0, b: 0, a: 0}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

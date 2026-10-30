@@ -11,6 +11,9 @@ Shader "Fondo/AuroraAbstracta"
         _Distorsion  ("Distorsion",  Range(0, 6))   = 3
         _Brillo      ("Brillo",      Range(0.3, 2)) = 1
         _Vineta      ("Vineta",      Range(0, 1))   = 0.6
+        _CapaCercana ("Capa cercana (0 = desactivada)", Range(0, 1)) = 0.6
+        _ParallaxLejos ("Paralaje lejano (lo pone el script)", Vector) = (0, 0, 0, 0)
+        _ParallaxCerca ("Paralaje cercano (lo pone el script)", Vector) = (0, 0, 0, 0)
         _Aspect      ("Aspect (lo pone el script)", Float) = 1.78
     }
     SubShader
@@ -27,7 +30,8 @@ Shader "Fondo/AuroraAbstracta"
             #include "UnityCG.cginc"
 
             fixed4 _ColorOscuro, _ColorMedio, _ColorBrillo, _ColorAcento;
-            float _Velocidad, _Escala, _Distorsion, _Brillo, _Vineta, _Aspect;
+            float _Velocidad, _Escala, _Distorsion, _Brillo, _Vineta, _Aspect, _CapaCercana;
+            float4 _ParallaxLejos, _ParallaxCerca;
 
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; };
             struct v2f     { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
@@ -47,7 +51,6 @@ Shader "Fondo/AuroraAbstracta"
                 return frac(p.x * p.y);
             }
 
-            // Ruido suave (interpolacion quintica = sin bordes marcados, aspecto "desenfocado")
             float noise(float2 p)
             {
                 float2 i = floor(p);
@@ -81,21 +84,36 @@ Shader "Fondo/AuroraAbstracta"
                 float2 p = uv * _Escala * 2.0;
                 float t = _Time.y * _Velocidad;
 
-                // Deformacion de dominio: ruido que deforma al propio ruido (da las formas fluidas)
-                float2 q = float2(fbm(p + t * 0.30),
-                                  fbm(p + float2(5.2, 1.3) - t * 0.25));
-                float2 r = float2(fbm(p + _Distorsion * q + float2(1.7, 9.2) + t * 0.20),
-                                  fbm(p + _Distorsion * q + float2(8.3, 2.8) - t * 0.15));
-                float f = fbm(p + _Distorsion * r);
+                // ---------- Capa lejana: la aurora (se desplaza poco) ----------
+                float2 pl = p + _ParallaxLejos.xy * _Escala;
+                float2 q = float2(fbm(pl + t * 0.30),
+                                  fbm(pl + float2(5.2, 1.3) - t * 0.25));
+                float2 r = float2(fbm(pl + _Distorsion * q + float2(1.7, 9.2) + t * 0.20),
+                                  fbm(pl + _Distorsion * q + float2(8.3, 2.8) - t * 0.15));
+                float f = fbm(pl + _Distorsion * r);
                 f = saturate((f - 0.2) * 1.6);
 
-                // Paleta: oscuro -> medio -> brillo, con manchas de color acento
                 float3 col = lerp(_ColorOscuro.rgb, _ColorMedio.rgb, smoothstep(0.15, 0.55, f));
                 col = lerp(col, _ColorBrillo.rgb, smoothstep(0.5, 0.95, f));
                 float g = smoothstep(0.35, 0.75, q.x) * smoothstep(0.3, 0.6, f);
                 col = lerp(col, _ColorAcento.rgb, g * 0.7);
 
-                // Viñeta oscura en los bordes
+                // ---------- Capa cercana: volutas que se desplazan más ----------
+                if (_CapaCercana > 0.001)
+                {
+                    float2 pc = (p + _ParallaxCerca.xy * _Escala) * 1.4 + float2(40.0, 7.0);
+                    float2 qn = float2(fbm(pc + t * 0.45),
+                                       fbm(pc + float2(3.1, 7.7) - t * 0.35));
+                    float n = fbm(pc + 2.2 * qn);
+
+                    float luz = smoothstep(0.58, 0.9, n);
+                    float sombra = smoothstep(0.42, 0.15, n);
+
+                    col = lerp(col, _ColorOscuro.rgb, sombra * 0.55 * _CapaCercana);
+                    col = lerp(col, _ColorBrillo.rgb, luz * 0.35 * _CapaCercana);
+                }
+
+                // Viñeta
                 float2 c = (i.uv - 0.5) * 2.0;
                 col *= saturate(1.0 - _Vineta * dot(c, c) * 0.5);
 
