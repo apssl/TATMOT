@@ -21,30 +21,42 @@ public class MenuInicio : MonoBehaviour
     [SerializeField] private Color colorPanel = new Color(0.02f, 0.07f, 0.1f, 0.92f);
     [SerializeField] private Color colorBoton = new Color(0.04f, 0.14f, 0.2f, 1f);
     [SerializeField] private Color colorAcento = new Color(0.35f, 0.95f, 1f, 1f);
+    [SerializeField] private Color colorOro = new Color(1f, 0.85f, 0.3f, 1f);
 
-    private GameObject panelPrincipal, panelAjustes;
-    private TMP_Text textoPaleta, textoVolumen;
+    private static readonly string[] NombresPj = { "TANQUE", "ESCOPETERO" };
+    private static readonly string[] DescripcionesPj =
+    {
+        "Disparo continuo de largo alcance.\n<color=#5AF2D8>Especial: DASH</color>\nUna embestida rápida durante la que eres invulnerable.",
+        "Escopeta de muy corto alcance: varios perdigones por disparo.\n<color=#5AF2D8>Especial: ONDA</color>\nEmpuja a todos los enemigos que te rodean.",
+    };
+
+    private GameObject panelPrincipal, panelAjustes, panelPersonajes;
+    private TMP_Text textoPaleta, textoVolumen, textoJefes, textoDescJefes;
+    private TMP_Text textoNombrePj, textoDescPj, textoEstadoPj, textoMejorTiempo;
     private Image[] muestras;
     private Slider slider;
     private AudioSource audioSource;
+    private int personajeVista;
 
     private void Awake()
     {
         Time.timeScale = 1f;
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
+        personajeVista = Ajustes.PersonajeElegido;
 
         AsegurarEventSystem();
         ConstruirUI();
         ActualizarPaleta();
         ActualizarVolumen();
-        MostrarAjustes(false);
+        ActualizarJefes();
+        Mostrar(0);
     }
 
     private void Update()
     {
-        if (panelAjustes.activeSelf && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            MostrarAjustes(false);
+        if (!panelPrincipal.activeSelf && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            Mostrar(0);
     }
 
     // Acciones ----------------------------------------------------------------
@@ -59,10 +71,13 @@ public class MenuInicio : MonoBehaviour
         SceneManager.LoadScene(escenaJuego);
     }
 
-    private void MostrarAjustes(bool mostrar)
+    // 0 = principal, 1 = ajustes, 2 = personajes
+    private void Mostrar(int panel)
     {
-        panelPrincipal.SetActive(!mostrar);
-        panelAjustes.SetActive(mostrar);
+        panelPrincipal.SetActive(panel == 0);
+        panelAjustes.SetActive(panel == 1);
+        panelPersonajes.SetActive(panel == 2);
+        if (panel == 2) ActualizarPersonaje();
     }
 
     private void CambiarPaleta(int delta)
@@ -108,6 +123,53 @@ public class MenuInicio : MonoBehaviour
         if (sonidoPrueba != null) audioSource.PlayOneShot(sonidoPrueba, Ajustes.VolumenEfectos);
     }
 
+    private void AlternarJefes()
+    {
+        Ajustes.JefesActivados = !Ajustes.JefesActivados;
+        ActualizarJefes();
+    }
+
+    private void ActualizarJefes()
+    {
+        bool activos = Ajustes.JefesActivados;
+        textoJefes.text = "JEFES: " + (activos ? "ACTIVADOS" : "DESACTIVADOS");
+        textoDescJefes.text = activos
+            ? "Los jefes aparecen con la nuke y dan puntos especiales"
+            : "Sin jefes, el especial del personaje viene desbloqueado";
+    }
+
+    private void CambiarPersonaje(int delta)
+    {
+        int n = NombresPj.Length;
+        personajeVista = (personajeVista + delta + n) % n;
+        ActualizarPersonaje();
+    }
+
+    private void ActualizarPersonaje()
+    {
+        bool desbloqueado = personajeVista == 0 || Ajustes.EscopeteroDesbloqueado;
+        if (desbloqueado) Ajustes.PersonajeElegido = personajeVista;   // al verlo, queda elegido
+
+        textoNombrePj.text = NombresPj[personajeVista];
+        textoNombrePj.color = desbloqueado ? Color.white : new Color(0.5f, 0.55f, 0.58f);
+        textoDescPj.text = DescripcionesPj[personajeVista];
+
+        if (desbloqueado)
+        {
+            textoEstadoPj.text = "ELEGIDO";
+            textoEstadoPj.color = colorAcento;
+        }
+        else
+        {
+            textoEstadoPj.text = "BLOQUEADO\n<size=65%>Sobrevive " + Cronometro.Formatear(Ajustes.TiempoDesbloqueoEscopetero) +
+                                 " en una partida para desbloquearlo</size>";
+            textoEstadoPj.color = new Color(1f, 0.45f, 0.45f);
+        }
+
+        float mejor = Ajustes.MejorTiempo;
+        textoMejorTiempo.text = "Mejor tiempo: " + (mejor > 0f ? Cronometro.Formatear(mejor) : "--:--");
+    }
+
     // Construcción -------------------------------------------------------------
 
     private void AsegurarEventSystem()
@@ -139,67 +201,63 @@ public class MenuInicio : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920, 1080);
         scaler.matchWidthOrHeight = 0.5f;
 
+        Color gris = new Color(0.55f, 0.65f, 0.7f);
+
         // ---------- Pantalla principal ----------
         RectTransform rp = Crear("Principal", canvasGO.transform);
         Estirar(rp);
         panelPrincipal = rp.gameObject;
 
-        TMP_Text tit = CrearTexto("Titulo", rp, titulo, 130, colorAcento, new Vector2(0f, 230f), new Vector2(1500f, 180f));
+        TMP_Text tit = CrearTexto("Titulo", rp, titulo, 130, colorAcento, new Vector2(0f, 250f), new Vector2(1500f, 180f));
         tit.fontStyle = FontStyles.Bold;
 
-        Button empezar = CrearBotonConTexto("Empezar", rp, "EMPEZAR", new Vector2(0f, -40f), new Vector2(520f, 110f), 48);
+        Button empezar = CrearBotonConTexto("Empezar", rp, "EMPEZAR", new Vector2(0f, -10f), new Vector2(520f, 110f), 48);
         empezar.onClick.AddListener(Empezar);
 
-        Button ajustes = CrearBotonConTexto("Ajustes", rp, "AJUSTES", new Vector2(0f, -180f), new Vector2(520f, 110f), 48);
-        ajustes.onClick.AddListener(() => MostrarAjustes(true));
+        Button personaje = CrearBotonConTexto("Personaje", rp, "PERSONAJE", new Vector2(0f, -140f), new Vector2(520f, 110f), 48);
+        personaje.onClick.AddListener(() => Mostrar(2));
 
-        // ---------- Pantalla de ajustes ----------
+        Button ajustes = CrearBotonConTexto("Ajustes", rp, "AJUSTES", new Vector2(0f, -270f), new Vector2(520f, 110f), 48);
+        ajustes.onClick.AddListener(() => Mostrar(1));
+
+        // ---------- Ajustes ----------
         RectTransform ra = Crear("Ajustes", canvasGO.transform);
         Estirar(ra);
         panelAjustes = ra.gameObject;
 
-        Image panel = CrearImagen("Panel", ra, colorPanel);
-        Colocar(panel.rectTransform, Vector2.zero, new Vector2(1000f, 760f));
-        Outline bordePanel = panel.gameObject.AddComponent<Outline>();
-        bordePanel.effectColor = new Color(colorAcento.r, colorAcento.g, colorAcento.b, 0.45f);
-        bordePanel.effectDistance = new Vector2(2f, -2f);
-        Transform p = panel.transform;
+        Transform p = CrearPanel(ra, new Vector2(1000f, 900f));
 
-        TMP_Text tAjustes = CrearTexto("TituloAjustes", p, "AJUSTES", 64, colorAcento, new Vector2(0f, 310f), new Vector2(800f, 90f));
+        TMP_Text tAjustes = CrearTexto("TituloAjustes", p, "AJUSTES", 64, colorAcento, new Vector2(0f, 385f), new Vector2(800f, 90f));
         tAjustes.fontStyle = FontStyles.Bold;
 
-        Color gris = new Color(0.55f, 0.65f, 0.7f);
-        CrearTexto("LblPaleta", p, "PALETA DE COLORES", 30, gris, new Vector2(0f, 215f), new Vector2(800f, 40f));
+        CrearTexto("LblPaleta", p, "PALETA DE COLORES", 30, gris, new Vector2(0f, 300f), new Vector2(800f, 40f));
 
-        // Selector de paleta
-        Button izq = CrearBotonConTexto("PaletaAnterior", p, "<", new Vector2(-330f, 140f), new Vector2(90f, 90f), 56);
-        Button der = CrearBotonConTexto("PaletaSiguiente", p, ">", new Vector2(330f, 140f), new Vector2(90f, 90f), 56);
-        izq.GetComponentInChildren<TMP_Text>().richText = false;   // para que "<" no se interprete como etiqueta
+        Button izq = CrearBotonConTexto("PaletaAnterior", p, "<", new Vector2(-330f, 225f), new Vector2(90f, 90f), 56);
+        Button der = CrearBotonConTexto("PaletaSiguiente", p, ">", new Vector2(330f, 225f), new Vector2(90f, 90f), 56);
+        izq.GetComponentInChildren<TMP_Text>().richText = false;
         der.GetComponentInChildren<TMP_Text>().richText = false;
         izq.onClick.AddListener(() => CambiarPaleta(-1));
         der.onClick.AddListener(() => CambiarPaleta(1));
 
-        textoPaleta = CrearTexto("NombrePaleta", p, "", 52, Color.white, new Vector2(0f, 140f), new Vector2(520f, 110f));
+        textoPaleta = CrearTexto("NombrePaleta", p, "", 52, Color.white, new Vector2(0f, 225f), new Vector2(520f, 110f));
 
-        // Muestras: 4 de fondo, 1 de tanque, 1 de enemigos
         float[] xs = { -240f, -160f, -80f, 0f, 140f, 240f };
         muestras = new Image[6];
         for (int i = 0; i < muestras.Length; i++)
         {
             Image m = CrearImagen("Muestra" + i, p, Color.white);
-            Colocar(m.rectTransform, new Vector2(xs[i], 50f), new Vector2(64f, 64f));
+            Colocar(m.rectTransform, new Vector2(xs[i], 135f), new Vector2(64f, 64f));
             Outline o = m.gameObject.AddComponent<Outline>();
             o.effectColor = new Color(1f, 1f, 1f, 0.5f);
             o.effectDistance = new Vector2(2f, -2f);
             muestras[i] = m;
         }
-        CrearTexto("LblFondo", p, "Fondo", 22, gris, new Vector2(-120f, 0f), new Vector2(160f, 30f));
-        CrearTexto("LblTanque", p, "Tanque", 22, gris, new Vector2(140f, 0f), new Vector2(110f, 30f));
-        CrearTexto("LblEnemigos", p, "Enemigos", 22, gris, new Vector2(240f, 0f), new Vector2(110f, 30f));
+        CrearTexto("LblFondo", p, "Fondo", 22, gris, new Vector2(-120f, 85f), new Vector2(160f, 30f));
+        CrearTexto("LblTanque", p, "Tanque", 22, gris, new Vector2(140f, 85f), new Vector2(110f, 30f));
+        CrearTexto("LblEnemigos", p, "Enemigos", 22, gris, new Vector2(240f, 85f), new Vector2(110f, 30f));
 
-        // Volumen
-        textoVolumen = CrearTexto("TextoVolumen", p, "", 34, Color.white, new Vector2(0f, -110f), new Vector2(800f, 50f));
-        slider = CrearSlider(p, new Vector2(0f, -190f), new Vector2(640f, 60f));
+        textoVolumen = CrearTexto("TextoVolumen", p, "", 34, Color.white, new Vector2(0f, 10f), new Vector2(800f, 50f));
+        slider = CrearSlider(p, new Vector2(0f, -55f), new Vector2(640f, 60f));
         slider.onValueChanged.AddListener(AlCambiarVolumen);
 
         EventTrigger trigger = slider.gameObject.AddComponent<EventTrigger>();
@@ -207,8 +265,51 @@ public class MenuInicio : MonoBehaviour
         soltar.callback.AddListener(_ => ProbarSonido());
         trigger.triggers.Add(soltar);
 
-        Button volver = CrearBotonConTexto("Volver", p, "VOLVER", new Vector2(0f, -300f), new Vector2(400f, 90f), 44);
-        volver.onClick.AddListener(() => MostrarAjustes(false));
+        // Jefes
+        Button jefes = CrearBotonConTexto("Jefes", p, "", new Vector2(0f, -170f), new Vector2(640f, 80f), 36);
+        textoJefes = jefes.GetComponentInChildren<TMP_Text>();
+        jefes.onClick.AddListener(AlternarJefes);
+        textoDescJefes = CrearTexto("DescJefes", p, "", 24, gris, new Vector2(0f, -235f), new Vector2(900f, 40f));
+
+        Button volver = CrearBotonConTexto("Volver", p, "VOLVER", new Vector2(0f, -340f), new Vector2(400f, 90f), 44);
+        volver.onClick.AddListener(() => Mostrar(0));
+
+        // ---------- Personajes ----------
+        RectTransform rpj = Crear("Personajes", canvasGO.transform);
+        Estirar(rpj);
+        panelPersonajes = rpj.gameObject;
+
+        Transform q = CrearPanel(rpj, new Vector2(1000f, 780f));
+
+        TMP_Text tPj = CrearTexto("TituloPj", q, "PERSONAJE", 64, colorAcento, new Vector2(0f, 310f), new Vector2(800f, 90f));
+        tPj.fontStyle = FontStyles.Bold;
+
+        Button izqPj = CrearBotonConTexto("PjAnterior", q, "<", new Vector2(-330f, 190f), new Vector2(90f, 90f), 56);
+        Button derPj = CrearBotonConTexto("PjSiguiente", q, ">", new Vector2(330f, 190f), new Vector2(90f, 90f), 56);
+        izqPj.GetComponentInChildren<TMP_Text>().richText = false;
+        derPj.GetComponentInChildren<TMP_Text>().richText = false;
+        izqPj.onClick.AddListener(() => CambiarPersonaje(-1));
+        derPj.onClick.AddListener(() => CambiarPersonaje(1));
+
+        textoNombrePj = CrearTexto("NombrePj", q, "", 64, Color.white, new Vector2(0f, 190f), new Vector2(520f, 100f));
+        textoNombrePj.fontStyle = FontStyles.Bold;
+
+        textoEstadoPj = CrearTexto("EstadoPj", q, "", 34, colorAcento, new Vector2(0f, 95f), new Vector2(900f, 100f));
+        textoDescPj = CrearTexto("DescPj", q, "", 32, Color.white, new Vector2(0f, -55f), new Vector2(820f, 220f));
+        textoMejorTiempo = CrearTexto("MejorTiempo", q, "", 30, colorOro, new Vector2(0f, -200f), new Vector2(800f, 40f));
+
+        Button volverPj = CrearBotonConTexto("VolverPj", q, "VOLVER", new Vector2(0f, -300f), new Vector2(400f, 90f), 44);
+        volverPj.onClick.AddListener(() => Mostrar(0));
+    }
+
+    private Transform CrearPanel(Transform padre, Vector2 tamano)
+    {
+        Image panel = CrearImagen("Panel", padre, colorPanel);
+        Colocar(panel.rectTransform, Vector2.zero, tamano);
+        Outline borde = panel.gameObject.AddComponent<Outline>();
+        borde.effectColor = new Color(colorAcento.r, colorAcento.g, colorAcento.b, 0.45f);
+        borde.effectDistance = new Vector2(2f, -2f);
+        return panel.transform;
     }
 
     private Slider CrearSlider(Transform padre, Vector2 pos, Vector2 dim)
@@ -216,19 +317,16 @@ public class MenuInicio : MonoBehaviour
         RectTransform raiz = Crear("SliderVolumen", padre);
         Colocar(raiz, pos, dim);
 
-        // Imagen invisible para que se pueda hacer clic en toda la zona
         Image zona = raiz.gameObject.AddComponent<Image>();
         zona.color = new Color(0f, 0f, 0f, 0f);
 
         Slider s = raiz.gameObject.AddComponent<Slider>();
 
-        // Barra de fondo (delgada)
         Image barra = CrearImagen("Barra", raiz, colorBoton);
         barra.rectTransform.anchorMin = new Vector2(0f, 0.35f);
         barra.rectTransform.anchorMax = new Vector2(1f, 0.65f);
         barra.rectTransform.offsetMin = barra.rectTransform.offsetMax = Vector2.zero;
 
-        // Relleno
         RectTransform areaRelleno = Crear("AreaRelleno", raiz);
         areaRelleno.anchorMin = new Vector2(0f, 0.35f);
         areaRelleno.anchorMax = new Vector2(1f, 0.65f);
@@ -237,7 +335,6 @@ public class MenuInicio : MonoBehaviour
         Image relleno = CrearImagen("Relleno", areaRelleno, colorAcento);
         Estirar(relleno.rectTransform);
 
-        // Tirador
         RectTransform areaHandle = Crear("AreaHandle", raiz);
         Estirar(areaHandle);
         areaHandle.offsetMin = new Vector2(18f, 0f);

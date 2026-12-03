@@ -10,6 +10,9 @@ public class BalaEnemiga : MonoBehaviour
     private float dano = 80f;
     private bool destruida;
 
+    // Si es false, las balas del jugador la atraviesan sin destruirla
+    public bool Destructible { get; private set; } = true;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -17,12 +20,17 @@ public class BalaEnemiga : MonoBehaviour
         rb.linearDamping = 0f;
     }
 
-    public void Configurar(Vector2 direccion, float velocidad, float dano)
+    public void Configurar(Vector2 direccion, float velocidad, float dano, float escala = 1f, bool destructible = true)
     {
         this.dano = dano;
+        Destructible = destructible;
+        transform.localScale *= escala;
         rb.linearVelocity = direccion.normalized * velocidad;
+
         float angulo = Mathf.Atan2(direccion.y, direccion.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, 0f, angulo);
+
+        Ajustes.Tintar(gameObject, Ajustes.PaletaActual.enemigos);
         Destroy(gameObject, tiempoVida);
     }
 
@@ -44,11 +52,13 @@ public class BalaEnemiga : MonoBehaviour
         SaludJugador salud = other.GetComponentInParent<SaludJugador>();
         if (salud == null) return;
 
-        salud.RecibirGolpe(dano);   // activa también la invulnerabilidad de 0,35 s
+        if (salud.Invulnerable) return;   // invulnerable: la bala pasa de largo
+
+        salud.RecibirGolpe(dano);
         Destruir();
     }
 
-    // Devuelve true solo la primera vez (para que dos balas del jugador no la cuenten dos veces)
+    // Devuelve true solo la primera vez
     public bool Destruir()
     {
         if (destruida) return false;

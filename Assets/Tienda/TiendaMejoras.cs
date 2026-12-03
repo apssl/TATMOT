@@ -75,6 +75,7 @@ public class TiendaMejoras : MonoBehaviour
 
     [Header("Tienda")]
     [Tooltip("Si está activo, las mejoras no tienen nivel máximo")]
+
     [SerializeField] private bool mejorasIlimitadas = false;
     [SerializeField] private int ranuras = 3;
     [SerializeField] private bool reponerAlComprar = false; // false: la ranura queda "COMPRADA" hasta el próximo reroll
@@ -88,6 +89,12 @@ public class TiendaMejoras : MonoBehaviour
     [SerializeField] private float multiplicadorNuke = 2f;   // coste = base * multiplicador ^ usos
     [SerializeField] private bool nukeSoloEnPantalla = true;
     [SerializeField] private string tagEnemigo = "Enemigo";
+
+    [Header("Nuke y jefes")]
+    [SerializeField] private bool permitirNukeConJefe = false;
+
+    [Header("Mejora especial: Dash")]
+    [SerializeField] private int costeDash = 1;   // en puntos especiales
 
     public event System.Action Cambio;
     public event System.Action<bool> AbiertaCambiada;
@@ -108,7 +115,19 @@ public class TiendaMejoras : MonoBehaviour
     public bool PuedePagar(int coste) => Puntos >= coste;
     public int UsosReroll => usosReroll;
     public int UsosNuke => usosNuke;
+    public bool DashComprado => tanque != null && tanque.EspecialDesbloqueado;
+    public int CosteDash => costeDash;
+    public int PuntosEspeciales => Puntuacion.Instancia != null ? Puntuacion.Instancia.Especiales : 0;
+    public bool NukeBloqueada => !permitirNukeConJefe && GestorJefes.HayJefeActivo;
 
+    public void ComprarDash()
+    {
+        if (!Ajustes.JefesActivados || DashComprado || tanque == null || Puntuacion.Instancia == null) return;
+        if (!Puntuacion.Instancia.GastarEspecial(costeDash)) return;
+
+        tanque.DesbloquearEspecial();
+        Cambio?.Invoke();
+    }
     public DatosMejora Buscar(TipoMejora tipo) => mejoras.Find(m => m.tipo == tipo);
     public DatosMejora Oferta(int i)
     {
@@ -216,15 +235,15 @@ public class TiendaMejoras : MonoBehaviour
 
     public void Nuke()
     {
+        if (NukeBloqueada) return;
         if (Puntuacion.Instancia == null || !Puntuacion.Instancia.Gastar(CosteNuke)) return;
         usosNuke++;
 
         BorrarEnemigos();
         if (SpawnerEnemigos.Instancia != null) SpawnerEnemigos.Instancia.RegistrarNuke();
+        if (GestorJefes.Instancia != null) GestorJefes.Instancia.InvocarJefe(usosNuke);
 
         Cambio?.Invoke();
-        foreach (BalaEnemiga b in FindObjectsByType<BalaEnemiga>(FindObjectsSortMode.None))
-            Destroy(b.gameObject);
     }
 
     private void BorrarEnemigos()

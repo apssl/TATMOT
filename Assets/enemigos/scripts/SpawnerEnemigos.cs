@@ -55,6 +55,7 @@ public class SpawnerEnemigos : MonoBehaviour
     private void Update()
     {
         if (cam == null || tipos == null) return;
+        if (GestorJefes.HayJefeActivo) return;   // con un jefe vivo no salen enemigos normales
 
         for (int i = 0; i < tipos.Length; i++)
         {

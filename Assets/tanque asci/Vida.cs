@@ -62,6 +62,11 @@ public class SaludJugador : MonoBehaviour
         Aplicar(dano);
         finInvulnerabilidad = Time.time + duracionInvulnerable;
     }
+    // Para el dash: invulnerabilidad extra sin sumar daño
+    public void HacerInvulnerable(float duracion)
+    {
+        finInvulnerabilidad = Mathf.Max(finInvulnerabilidad, Time.time + duracion);
+    }
 
     // Para tus mejoras. curarLaMejora = true rellena también lo que añades al máximo
     public void MejorarVidaMaxima(float cantidad, bool curarLaMejora = true)

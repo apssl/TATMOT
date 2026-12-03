@@ -1,10 +1,10 @@
 using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using TMPro;
-using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(TiendaMejoras))]
 public class TiendaUI : MonoBehaviour
@@ -14,19 +14,16 @@ public class TiendaUI : MonoBehaviour
     [SerializeField] private Color colorPanel = new Color(0.03f, 0.09f, 0.13f, 0.95f);
     [SerializeField] private Color colorTarjeta = new Color(0.04f, 0.14f, 0.2f, 1f);
     [SerializeField] private Color colorNuke = new Color(0.4f, 0.08f, 0.08f, 1f);
+    [SerializeField] private Color colorEspecial = new Color(0.26f, 0.13f, 0.38f, 1f);
     [SerializeField] private Color colorAcento = new Color(0.35f, 0.95f, 1f, 1f);
     [SerializeField] private Color colorPuntos = new Color(1f, 0.85f, 0.3f, 1f);
     [SerializeField] private Color colorSinFondos = new Color(1f, 0.4f, 0.4f, 1f);
 
     [Header("Distribución")]
-    [SerializeField] private float desplazamientoX = 280f;   // empuja la tienda a la derecha para dejar sitio al panel
+    [SerializeField] private float desplazamientoX = 280f;
+
     [Header("Estadísticas")]
     [SerializeField] private bool visibleAlInicio = false;
-
-    private GameObject panelStats;
-    private RectTransform contenido;
-    private bool statsVisibles;
-    private float proximoRefresco;
 
     private class Tarjeta
     {
@@ -38,17 +35,20 @@ public class TiendaUI : MonoBehaviour
     private movimientotanque tanque;
     private SaludJugador salud;
 
-    private GameObject raiz;
+    private GameObject raiz, panelStats;
+    private RectTransform contenido;
     private Tarjeta[] tarjetas;
-    private TMP_Text textoPuntos, etiquetaReroll, etiquetaNuke, subtextoNuke;
+    private TMP_Text textoPuntos, etiquetaReroll, etiquetaNuke, subtextoNuke, textoDash, textoCosteDash;
     private TMP_Text colNombres, colNiveles, colValores;
-    private Button botonReroll, botonNuke;
+    private Button botonReroll, botonNuke, botonDash;
+    private bool statsVisibles;
+    private float proximoRefresco;
 
     private void Awake()
     {
         tienda = GetComponent<TiendaMejoras>();
-        AsegurarEventSystem();
         statsVisibles = visibleAlInicio;
+        AsegurarEventSystem();
         ConstruirUI();
         raiz.SetActive(false);
     }
@@ -66,6 +66,26 @@ public class TiendaUI : MonoBehaviour
     }
 
     private void Mostrar(bool abierta) { raiz.SetActive(abierta); }
+
+    private void Update()
+    {
+        if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
+            AlternarEstadisticas();
+
+        if (statsVisibles && Time.unscaledTime >= proximoRefresco)
+        {
+            proximoRefresco = Time.unscaledTime + 0.2f;
+            ActualizarEstadisticas();
+        }
+    }
+
+    private void AlternarEstadisticas()
+    {
+        statsVisibles = !statsVisibles;
+        panelStats.SetActive(statsVisibles);
+        contenido.anchoredPosition = new Vector2(statsVisibles ? desplazamientoX : 0f, 0f);
+        if (statsVisibles) ActualizarEstadisticas();
+    }
 
     private void AsegurarEventSystem()
     {
@@ -105,15 +125,15 @@ public class TiendaUI : MonoBehaviour
 
         ConstruirPanelEstadisticas(canvasGO.transform);
 
-        // Todo lo de la tienda cuelga de un contenedor desplazado a la derecha
         contenido = Crear("Contenido", raiz.transform);
         Colocar(contenido, new Vector2(statsVisibles ? desplazamientoX : 0f, 0f), Vector2.zero);
         Transform c = contenido;
 
         TMP_Text titulo = CrearTexto("Titulo", c, "TIENDA", 64, colorAcento, new Vector2(0, 440), new Vector2(800, 90));
         titulo.fontStyle = FontStyles.Bold;
-        textoPuntos = CrearTexto("Puntos", c, "", 40, colorPuntos, new Vector2(0, 370), new Vector2(800, 60));
-        CrearTexto("Ayuda", c, "ESPACIO para cerrar", 26, new Color(0.55f, 0.65f, 0.7f), new Vector2(0, -515), new Vector2(800, 40));
+        textoPuntos = CrearTexto("Puntos", c, "", 40, colorPuntos, new Vector2(0, 370), new Vector2(1000, 60));
+        CrearTexto("Ayuda", c, "ESPACIO para cerrar  ·  TAB para estadísticas", 26,
+                   new Color(0.55f, 0.65f, 0.7f), new Vector2(0, -515), new Vector2(1000, 40));
 
         tarjetas = new Tarjeta[tienda.Ranuras];
         float separacion = 420f;
@@ -123,6 +143,17 @@ public class TiendaUI : MonoBehaviour
             tarjetas[i] = CrearTarjeta(i, c, new Vector2(x, 60f));
         }
 
+        // Mejora especial (dash)
+        botonDash = CrearBoton("Dash", c, new Vector2(0, -262), new Vector2(1180, 110), colorEspecial);
+        textoDash = CrearTexto("Texto", botonDash.transform,
+            "<b>DASH</b>  <size=70%><color=#b9a6d6>SHIFT o clic derecho</color></size>\n" +
+            "<size=65%>Embestida rápida con invulnerabilidad. Los puntos especiales se ganan derrotando jefes.</size>",
+            38, Color.white, new Vector2(-130, 0), new Vector2(800, 100));
+        textoDash.alignment = TextAlignmentOptions.Left;
+        textoCosteDash = CrearTexto("Coste", botonDash.transform, "", 44, colorPuntos, new Vector2(430, 0), new Vector2(280, 90));
+        textoCosteDash.fontStyle = FontStyles.Bold;
+        botonDash.onClick.AddListener(() => tienda.ComprarDash());
+
         botonReroll = CrearBoton("Reroll", c, new Vector2(-260, -400), new Vector2(400, 90), colorTarjeta);
         etiquetaReroll = CrearTexto("Texto", botonReroll.transform, "", 38, Color.white, Vector2.zero, new Vector2(380, 80));
         botonReroll.onClick.AddListener(() => tienda.Reroll());
@@ -130,7 +161,7 @@ public class TiendaUI : MonoBehaviour
         botonNuke = CrearBoton("Nuke", c, new Vector2(260, -400), new Vector2(400, 90), colorNuke);
         etiquetaNuke = CrearTexto("Texto", botonNuke.transform, "", 38, Color.white, Vector2.zero, new Vector2(380, 80));
         botonNuke.onClick.AddListener(() => tienda.Nuke());
-        subtextoNuke = CrearTexto("SubNuke", c, "", 24, new Color(0.75f, 0.6f, 0.6f), new Vector2(260, -465), new Vector2(600, 36));
+        subtextoNuke = CrearTexto("SubNuke", c, "", 24, new Color(0.75f, 0.6f, 0.6f), new Vector2(260, -465), new Vector2(640, 36));
     }
 
     private void ConstruirPanelEstadisticas(Transform padre)
@@ -155,31 +186,11 @@ public class TiendaUI : MonoBehaviour
         colValores = CrearColumna("Valores", panel.transform, 172.5f, 195f, TextAlignmentOptions.TopRight,
                                   Color.white);
     }
-    private void Update()
-    {
-        if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
-            AlternarEstadisticas();
-
-        // Con el panel abierto se actualiza varias veces por segundo, también con el juego pausado
-        if (statsVisibles && Time.unscaledTime >= proximoRefresco)
-        {
-            proximoRefresco = Time.unscaledTime + 0.2f;
-            ActualizarEstadisticas();
-        }
-    }
-
-    private void AlternarEstadisticas()
-    {
-        statsVisibles = !statsVisibles;
-        panelStats.SetActive(statsVisibles);
-        contenido.anchoredPosition = new Vector2(statsVisibles ? desplazamientoX : 0f, 0f);
-        if (statsVisibles) ActualizarEstadisticas();
-    }
 
     private TMP_Text CrearColumna(string nombre, Transform padre, float x, float ancho,
                                   TextAlignmentOptions alineacion, Color color)
     {
-        TMP_Text t = CrearTexto(nombre, padre, "", 26, color, new Vector2(x, -40f), new Vector2(ancho, 800f));
+        TMP_Text t = CrearTexto(nombre, padre, "", 24, color, new Vector2(x, -40f), new Vector2(ancho, 800f));
         t.alignment = alineacion;
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.overflowMode = TextOverflowModes.Overflow;
@@ -210,9 +221,11 @@ public class TiendaUI : MonoBehaviour
     {
         if (!tienda.Abierta) return;
 
-        textoPuntos.text = "Puntos: " + tienda.Puntos;
+        textoPuntos.text = "Puntos: " + tienda.Puntos +
+    (Ajustes.JefesActivados ? "      Especiales: " + tienda.PuntosEspeciales : "");
 
         for (int i = 0; i < tarjetas.Length; i++) ActualizarTarjeta(i);
+        ActualizarDash();
 
         int cr = tienda.CosteReroll;
         bool puedeReroll = tienda.PuedePagar(cr);
@@ -221,13 +234,19 @@ public class TiendaUI : MonoBehaviour
         botonReroll.interactable = puedeReroll;
 
         int cn = tienda.CosteNuke;
-        bool puedeNuke = tienda.PuedePagar(cn);
+        bool bloqueada = tienda.NukeBloqueada;
+        bool puedeNuke = tienda.PuedePagar(cn) && !bloqueada;
         etiquetaNuke.text = "NUKE  " + cn;
         etiquetaNuke.color = puedeNuke ? Color.white : colorSinFondos;
         botonNuke.interactable = puedeNuke;
-        subtextoNuke.text = (SpawnerEnemigos.Instancia != null && SpawnerEnemigos.Instancia.HayMasTipos)
-            ? "Borra los enemigos y desbloquea uno nuevo"
-            : "Borra todos los enemigos";
+
+        bool hayJefes = GestorJefes.Instancia != null && Ajustes.JefesActivados;
+        bool desbloquea = SpawnerEnemigos.Instancia != null && SpawnerEnemigos.Instancia.HayMasTipos;
+        if (bloqueada) subtextoNuke.text = "No disponible mientras haya un jefe";
+        else if (hayJefes && desbloquea) subtextoNuke.text = "Invoca un jefe y desbloquea un enemigo";
+        else if (hayJefes) subtextoNuke.text = "Borra los enemigos e invoca un jefe";
+        else if (desbloquea) subtextoNuke.text = "Borra los enemigos y desbloquea uno nuevo";
+        else subtextoNuke.text = "Borra todos los enemigos";
 
         if (statsVisibles) ActualizarEstadisticas();
     }
@@ -258,6 +277,36 @@ public class TiendaUI : MonoBehaviour
         t.boton.interactable = puede;
     }
 
+    private void ActualizarDash()
+    {
+        // Sin jefes no hay puntos especiales: el especial viene de serie y el botón se oculta
+        bool conJefes = Ajustes.JefesActivados;
+        botonDash.gameObject.SetActive(conJefes);
+        if (!conJefes) return;
+
+        if (tanque == null) tanque = FindFirstObjectByType<movimientotanque>();
+        string nombre = tanque != null ? tanque.NombreEspecial.ToUpper() : "ESPECIAL";
+        string desc = tanque != null ? tanque.DescripcionEspecial : "";
+
+        textoDash.text = "<b>" + nombre + "</b>  <size=70%><color=#b9a6d6>SHIFT o clic derecho</color></size>\n" +
+                         "<size=65%>" + desc + " Los puntos especiales se ganan derrotando jefes.</size>";
+
+        if (tienda.DashComprado)
+        {
+            textoCosteDash.text = "COMPRADO";
+            textoCosteDash.fontSize = 34;
+            textoCosteDash.color = colorAcento;
+            botonDash.interactable = false;
+            return;
+        }
+
+        bool puede = tienda.PuntosEspeciales >= tienda.CosteDash;
+        textoCosteDash.fontSize = 44;
+        textoCosteDash.text = tienda.CosteDash + " ESP";
+        textoCosteDash.color = puede ? colorPuntos : colorSinFondos;
+        botonDash.interactable = puede;
+    }
+
     // Estadísticas ------------------------------------------------------------
 
     private void ActualizarEstadisticas()
@@ -265,15 +314,15 @@ public class TiendaUI : MonoBehaviour
         if (tanque == null) tanque = FindFirstObjectByType<movimientotanque>();
         if (salud == null) salud = FindFirstObjectByType<SaludJugador>();
 
-        StringBuilder n = new StringBuilder();   // nombres
-        StringBuilder l = new StringBuilder();   // niveles
-        StringBuilder v = new StringBuilder();   // valores
+        StringBuilder n = new StringBuilder();
+        StringBuilder l = new StringBuilder();
+        StringBuilder v = new StringBuilder();
         string hex = ColorUtility.ToHtmlStringRGB(colorAcento);
         bool primero = true;
 
         void Seccion(string titulo)
         {
-            if (!primero) { n.Append('\n'); l.Append('\n'); v.Append('\n'); }   // línea en blanco entre secciones
+            if (!primero) { n.Append('\n'); l.Append('\n'); v.Append('\n'); }
             primero = false;
             n.Append("<b><color=#").Append(hex).Append('>').Append(titulo).Append("</color></b>\n");
             l.Append('\n');
@@ -314,6 +363,11 @@ public class TiendaUI : MonoBehaviour
             Seccion("CÁMARA");
             Fila("Área de juego", area.x.ToString("0.0") + " × " + area.y.ToString("0.0"), TipoMejora.TamanoPantalla);
         }
+
+        Seccion("ESPECIAL");
+        Fila(tanque != null ? tanque.NombreEspecial : "Especial",
+             tanque != null && tanque.EspecialDesbloqueado ? "Activo" : "Bloqueado");
+        if (Ajustes.JefesActivados) Fila("Puntos especiales", tienda.PuntosEspeciales.ToString());
 
         Seccion("PARTIDA");
         Fila("Tiempo", Cronometro.Instancia != null ? Cronometro.Formatear(Cronometro.Instancia.Tiempo) : "-");

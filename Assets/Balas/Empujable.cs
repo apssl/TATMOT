@@ -18,6 +18,17 @@ public class Empujable : MonoBehaviour
     {
         velocidad = Vector2.ClampMagnitude(velocidad + impulso, velocidadMaxima);
     }
+    public static void Aplicar(GameObject enemigo, Vector2 impulso)
+    {
+        Empujable e = enemigo.GetComponentInParent<Empujable>();
+        if (e == null)
+        {
+            Rigidbody2D rbE = enemigo.GetComponentInParent<Rigidbody2D>();
+            if (rbE == null) return;
+            e = rbE.gameObject.AddComponent<Empujable>();
+        }
+        e.Empujar(impulso);
+    }
 
     private void FixedUpdate()
     {

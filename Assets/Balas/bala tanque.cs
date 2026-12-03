@@ -55,7 +55,7 @@ public class Bala : MonoBehaviour
         transform.localScale = escalaBase;
         maxEnemigos += perforacionExtra;
         fuerzaEmpuje += empujeExtra;
-        alcance += alcanceExtra;
+        alcance = Mathf.Max(0.3f, alcance + alcanceExtra);
     }
 
     private void Start()
@@ -83,11 +83,20 @@ public class Bala : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        // Bala enemiga: se destruye y cuenta como 2 enemigos atravesados
+        // Jefe: cada impacto lo empuja
+        JefeBase jefe = other.GetComponentInParent<JefeBase>();
+        if (jefe != null)
+        {
+            jefe.Empujar(rb.linearVelocity.normalized * fuerzaEmpuje);
+            RegistrarGolpe(1);
+            return;
+        }
+
+        // Bala enemiga: si es destructible, se destruye y cuenta como 2 enemigos atravesados
         BalaEnemiga balaEnemiga = other.GetComponentInParent<BalaEnemiga>();
         if (balaEnemiga != null)
         {
-            if (balaEnemiga.Destruir()) RegistrarGolpe(2);
+            if (balaEnemiga.Destructible && balaEnemiga.Destruir()) RegistrarGolpe(2);
             return;
         }
 

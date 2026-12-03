@@ -14,16 +14,22 @@ public class Cronometro : MonoBehaviour
     [SerializeField] private float tamanoFuente = 40f;
     [SerializeField] private Color color = Color.white;
 
+    [Header("Aviso de desbloqueo")]
+    [SerializeField] private Color colorAviso = new Color(1f, 0.85f, 0.3f);
+    [SerializeField] private float duracionAviso = 5f;
+
     private SaludJugador salud;
     private bool contando = true;
     private int ultimoMostrado = -1;
+    private TMP_Text aviso;
+    private float restoAviso;
 
     public float Tiempo { get; private set; }
 
     private void Awake()
     {
         Instancia = this;
-        if (texto == null) CrearTexto();
+        if (texto == null) texto = CrearTexto();
     }
 
     private void Start()
@@ -36,20 +42,33 @@ public class Cronometro : MonoBehaviour
     private void OnDestroy()
     {
         if (salud != null) salud.Murio -= Detener;
+        GuardarMejorTiempo();
         if (Instancia == this) Instancia = null;
     }
 
     private void Update()
     {
+        ActualizarAviso();
+
         if (!contando) return;
+        if (GestorJefes.HayJefeActivo) return;   // con un jefe vivo el tiempo no avanza
+
         Tiempo += Time.deltaTime;
         Actualizar(false);
+
+        if (!Ajustes.EscopeteroDesbloqueado && Tiempo >= Ajustes.TiempoDesbloqueoEscopetero)
+        {
+            Ajustes.DesbloquearEscopetero();
+            GuardarMejorTiempo();
+            MostrarAviso("¡PERSONAJE DESBLOQUEADO!\nESCOPETERO");
+        }
     }
 
     private void Detener()
     {
         contando = false;
         Actualizar(true);
+        GuardarMejorTiempo();
     }
 
     public void Reiniciar()
@@ -59,7 +78,11 @@ public class Cronometro : MonoBehaviour
         Actualizar(true);
     }
 
-    // Formato mm:ss (o h:mm:ss si pasa de una hora)
+    private void GuardarMejorTiempo()
+    {
+        if (Tiempo > Ajustes.MejorTiempo) Ajustes.MejorTiempo = Tiempo;
+    }
+
     public static string Formatear(float segundos, bool decimas = false)
     {
         int total = Mathf.FloorToInt(segundos);
@@ -74,7 +97,6 @@ public class Cronometro : MonoBehaviour
 
     private void Actualizar(bool forzar)
     {
-        // Solo reescribe el texto cuando cambia lo que se ve
         int clave = mostrarDecimas ? Mathf.FloorToInt(Tiempo * 10f) : Mathf.FloorToInt(Tiempo);
         if (!forzar && clave == ultimoMostrado) return;
         ultimoMostrado = clave;
@@ -82,33 +104,81 @@ public class Cronometro : MonoBehaviour
         if (texto != null) texto.text = prefijo + Formatear(Tiempo, mostrarDecimas);
     }
 
-    private void CrearTexto()
+    // ---- Aviso ----
+    private void MostrarAviso(string mensaje)
     {
-        GameObject canvasGO = new GameObject("CanvasCronometro", typeof(Canvas), typeof(CanvasScaler));
+        if (aviso == null) aviso = CrearAviso();
+        aviso.text = mensaje;
+        aviso.gameObject.SetActive(true);
+        restoAviso = duracionAviso;
+    }
+
+    private void ActualizarAviso()
+    {
+        if (aviso == null || restoAviso <= 0f) return;
+
+        restoAviso -= Time.unscaledDeltaTime;
+        Color c = colorAviso;
+        c.a = Mathf.Clamp01(restoAviso / 1.2f);   // se desvanece el último segundo
+        aviso.color = c;
+        if (restoAviso <= 0f) aviso.gameObject.SetActive(false);
+    }
+
+    // ---- Creación de UI ----
+    private Transform CrearCanvas(string nombre, int orden)
+    {
+        GameObject canvasGO = new GameObject(nombre, typeof(Canvas), typeof(CanvasScaler));
         canvasGO.transform.SetParent(transform, false);
 
         Canvas canvas = canvasGO.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 10;   // por debajo de la tienda (100)
+        canvas.sortingOrder = orden;
 
         CanvasScaler scaler = canvasGO.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
         scaler.matchWidthOrHeight = 0.5f;
+        return canvasGO.transform;
+    }
 
-        GameObject textoGO = new GameObject("TextoCronometro", typeof(RectTransform));
-        textoGO.transform.SetParent(canvasGO.transform, false);
+    private TMP_Text CrearTexto()
+    {
+        Transform padre = CrearCanvas("CanvasCronometro", 10);   // por debajo de la tienda (100)
 
-        RectTransform rt = textoGO.GetComponent<RectTransform>();
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);   // arriba, centrado
+        GameObject go = new GameObject("TextoCronometro", typeof(RectTransform));
+        go.transform.SetParent(padre, false);
+
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
         rt.anchoredPosition = new Vector2(0f, -20f);
         rt.sizeDelta = new Vector2(500f, 70f);
 
-        TextMeshProUGUI t = textoGO.AddComponent<TextMeshProUGUI>();
+        TextMeshProUGUI t = go.AddComponent<TextMeshProUGUI>();
         t.fontSize = tamanoFuente;
         t.color = color;
         t.alignment = TextAlignmentOptions.Center;
         t.raycastTarget = false;
-        texto = t;
+        return t;
+    }
+
+    private TMP_Text CrearAviso()
+    {
+        Transform padre = CrearCanvas("CanvasAviso", 11);
+
+        GameObject go = new GameObject("TextoAviso", typeof(RectTransform));
+        go.transform.SetParent(padre, false);
+
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = new Vector2(0f, -120f);
+        rt.sizeDelta = new Vector2(1000f, 160f);
+
+        TextMeshProUGUI t = go.AddComponent<TextMeshProUGUI>();
+        t.fontSize = 52f;
+        t.fontStyle = FontStyles.Bold;
+        t.color = colorAviso;
+        t.alignment = TextAlignmentOptions.Center;
+        t.raycastTarget = false;
+        return t;
     }
 }
