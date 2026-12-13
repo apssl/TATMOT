@@ -27,6 +27,7 @@ public class PantallaMuerte : MonoBehaviour
     private CanvasGroup grupo;
     private GameObject raiz;
     private TMP_Text textoTiempo, textoMejor, textoRecord;
+    private Button botonReiniciar;
     private float mejorAnterior;
     private bool muerto, mostrando;
     private float espera, fundido;
@@ -64,6 +65,7 @@ public class PantallaMuerte : MonoBehaviour
         }
 
         fundido += Time.unscaledDeltaTime;
+        EntradaJuego.AsegurarSeleccion(botonReiniciar.gameObject);   // con mando, el cursor empieza en REINICIAR
         grupo.alpha = Mathf.Clamp01(fundido / Mathf.Max(0.01f, duracionFundido));
     }
 
@@ -182,6 +184,7 @@ public class PantallaMuerte : MonoBehaviour
 
         Button reiniciar = CrearBoton("Reiniciar", p, "REINICIAR", new Vector2(-235f, -270f), new Vector2(430f, 110f), 46);
         reiniciar.onClick.AddListener(Reiniciar);
+        botonReiniciar = reiniciar;
 
         Button menu = CrearBoton("Menu", p, "MENÚ PRINCIPAL", new Vector2(235f, -270f), new Vector2(430f, 110f), 42);
         menu.onClick.AddListener(IrAlMenu);
@@ -245,7 +248,7 @@ public class PantallaMuerte : MonoBehaviour
         cb.normalColor = colorBoton;
         cb.highlightedColor = Color.Lerp(colorBoton, Color.white, 0.18f);
         cb.pressedColor = Color.Lerp(colorBoton, Color.black, 0.25f);
-        cb.selectedColor = colorBoton;
+        cb.selectedColor = Color.Lerp(colorBoton, Color.white, 0.18f);
         cb.disabledColor = Color.Lerp(colorBoton, Color.black, 0.45f);
         cb.fadeDuration = 0.05f;
         b.colors = cb;

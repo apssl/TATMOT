@@ -35,6 +35,7 @@ public class MenuInicio : MonoBehaviour
     private TMP_Text textoNombrePj, textoDescPj, textoEstadoPj, textoMejorTiempo;
     private Image[] muestras;
     private Slider slider;
+    private Button botonEmpezar, botonPaletaIzq, botonPjIzq;
     private AudioSource audioSource;
     private int personajeVista;
 
@@ -55,8 +56,12 @@ public class MenuInicio : MonoBehaviour
 
     private void Update()
     {
-        if (!panelPrincipal.activeSelf && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            Mostrar(0);
+        bool atras = (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) || EntradaJuego.CerrarPulsado;
+        if (!panelPrincipal.activeSelf && atras) Mostrar(0);
+
+        // Con mando siempre hay un botón seleccionado en el panel visible
+        Button inicial = panelPrincipal.activeSelf ? botonEmpezar : (panelAjustes.activeSelf ? botonPaletaIzq : botonPjIzq);
+        EntradaJuego.AsegurarSeleccion(inicial != null ? inicial.gameObject : null);
     }
 
     // Acciones ----------------------------------------------------------------
@@ -213,6 +218,7 @@ public class MenuInicio : MonoBehaviour
 
         Button empezar = CrearBotonConTexto("Empezar", rp, "EMPEZAR", new Vector2(0f, -10f), new Vector2(520f, 110f), 48);
         empezar.onClick.AddListener(Empezar);
+        botonEmpezar = empezar;
 
         Button personaje = CrearBotonConTexto("Personaje", rp, "PERSONAJE", new Vector2(0f, -140f), new Vector2(520f, 110f), 48);
         personaje.onClick.AddListener(() => Mostrar(2));
@@ -237,6 +243,7 @@ public class MenuInicio : MonoBehaviour
         izq.GetComponentInChildren<TMP_Text>().richText = false;
         der.GetComponentInChildren<TMP_Text>().richText = false;
         izq.onClick.AddListener(() => CambiarPaleta(-1));
+        botonPaletaIzq = izq;
         der.onClick.AddListener(() => CambiarPaleta(1));
 
         textoPaleta = CrearTexto("NombrePaleta", p, "", 52, Color.white, new Vector2(0f, 225f), new Vector2(520f, 110f));
@@ -289,6 +296,7 @@ public class MenuInicio : MonoBehaviour
         izqPj.GetComponentInChildren<TMP_Text>().richText = false;
         derPj.GetComponentInChildren<TMP_Text>().richText = false;
         izqPj.onClick.AddListener(() => CambiarPersonaje(-1));
+        botonPjIzq = izqPj;
         derPj.onClick.AddListener(() => CambiarPersonaje(1));
 
         textoNombrePj = CrearTexto("NombrePj", q, "", 64, Color.white, new Vector2(0f, 190f), new Vector2(520f, 100f));
@@ -355,6 +363,12 @@ public class MenuInicio : MonoBehaviour
         s.minValue = 0f;
         s.maxValue = 1f;
         s.wholeNumbers = false;
+
+        // Que se vea cuándo el mando tiene seleccionado el slider
+        ColorBlock cbs = s.colors;
+        cbs.highlightedColor = colorAcento;
+        cbs.selectedColor = colorAcento;
+        s.colors = cbs;
         return s;
     }
 
@@ -416,7 +430,7 @@ public class MenuInicio : MonoBehaviour
         cb.normalColor = colorBoton;
         cb.highlightedColor = Color.Lerp(colorBoton, Color.white, 0.18f);
         cb.pressedColor = Color.Lerp(colorBoton, Color.black, 0.25f);
-        cb.selectedColor = colorBoton;
+        cb.selectedColor = Color.Lerp(colorBoton, Color.white, 0.18f);
         cb.disabledColor = Color.Lerp(colorBoton, Color.black, 0.45f);
         cb.fadeDuration = 0.05f;
         b.colors = cb;

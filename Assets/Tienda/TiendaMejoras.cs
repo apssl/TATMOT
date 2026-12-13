@@ -158,8 +158,10 @@ public class TiendaMejoras : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-            Establecer(!Abierta);
+        bool alternar = Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+        if (EntradaJuego.TiendaPulsada) alternar = true;                      // mando: Start o Y
+        if (Abierta && EntradaJuego.CerrarPulsado) alternar = true;           // mando: B cierra la tienda
+        if (alternar) Establecer(!Abierta);
     }
 
     private void OnDestroy()

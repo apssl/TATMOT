@@ -42,6 +42,8 @@ public class TiendaUI : MonoBehaviour
     private TMP_Text colNombres, colNiveles, colValores;
     private Button botonReroll, botonNuke, botonDash;
     private bool statsVisibles;
+    private bool modoPrevio;
+    private TMP_Text textoAyuda;
     private float proximoRefresco;
 
     private void Awake()
@@ -65,12 +67,27 @@ public class TiendaUI : MonoBehaviour
         tienda.AbiertaCambiada -= Mostrar;
     }
 
-    private void Mostrar(bool abierta) { raiz.SetActive(abierta); }
+    private void Mostrar(bool abierta)
+    {
+        raiz.SetActive(abierta);
+        if (!abierta) EntradaJuego.Deseleccionar();
+    }
 
     private void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
+        if ((Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame) || EntradaJuego.EstadisticasPulsado)
             AlternarEstadisticas();
+
+        if (tienda.Abierta)
+        {
+            // Si cambias entre ratón y mando, se actualizan los textos de ayuda
+            if (EntradaJuego.UsandoMando != modoPrevio)
+            {
+                modoPrevio = EntradaJuego.UsandoMando;
+                Refrescar();
+            }
+            EntradaJuego.AsegurarSeleccion(PrimerBotonUtil());
+        }
 
         if (statsVisibles && Time.unscaledTime >= proximoRefresco)
         {
@@ -132,7 +149,7 @@ public class TiendaUI : MonoBehaviour
         TMP_Text titulo = CrearTexto("Titulo", c, "TIENDA", 64, colorAcento, new Vector2(0, 440), new Vector2(800, 90));
         titulo.fontStyle = FontStyles.Bold;
         textoPuntos = CrearTexto("Puntos", c, "", 40, colorPuntos, new Vector2(0, 370), new Vector2(1000, 60));
-        CrearTexto("Ayuda", c, "ESPACIO para cerrar  ·  TAB para estadísticas", 26,
+        textoAyuda = CrearTexto("Ayuda", c, "ESPACIO para cerrar  ·  TAB para estadísticas", 26,
                    new Color(0.55f, 0.65f, 0.7f), new Vector2(0, -515), new Vector2(1000, 40));
 
         tarjetas = new Tarjeta[tienda.Ranuras];
@@ -146,7 +163,7 @@ public class TiendaUI : MonoBehaviour
         // Mejora especial (dash)
         botonDash = CrearBoton("Dash", c, new Vector2(0, -262), new Vector2(1180, 110), colorEspecial);
         textoDash = CrearTexto("Texto", botonDash.transform,
-            "<b>DASH</b>  <size=70%><color=#b9a6d6>SHIFT o clic derecho</color></size>\n" +
+            "<b>DASH</b>  <size=70%><color=#b9a6d6>" + EntradaJuego.TextoEspecial + "</color></size>\n" +
             "<size=65%>Embestida rápida con invulnerabilidad. Los puntos especiales se ganan derrotando jefes.</size>",
             38, Color.white, new Vector2(-130, 0), new Vector2(800, 100));
         textoDash.alignment = TextAlignmentOptions.Left;
@@ -217,9 +234,23 @@ public class TiendaUI : MonoBehaviour
 
     // Refresco ----------------------------------------------------------------
 
+    // Primer botón de la tienda que se puede pulsar (donde empieza el cursor del mando)
+    private GameObject PrimerBotonUtil()
+    {
+        foreach (Tarjeta t in tarjetas)
+            if (t.boton.interactable) return t.boton.gameObject;
+
+        if (botonDash.gameObject.activeSelf && botonDash.interactable) return botonDash.gameObject;
+        if (botonReroll.interactable) return botonReroll.gameObject;
+        if (botonNuke.interactable) return botonNuke.gameObject;
+        return botonReroll.gameObject;
+    }
+
     private void Refrescar()
     {
         if (!tienda.Abierta) return;
+
+        if (textoAyuda != null) textoAyuda.text = EntradaJuego.TextoAyudaTienda;
 
         textoPuntos.text = "Puntos: " + tienda.Puntos +
     (Ajustes.JefesActivados ? "      Especiales: " + tienda.PuntosEspeciales : "");
@@ -288,7 +319,7 @@ public class TiendaUI : MonoBehaviour
         string nombre = tanque != null ? tanque.NombreEspecial.ToUpper() : "ESPECIAL";
         string desc = tanque != null ? tanque.DescripcionEspecial : "";
 
-        textoDash.text = "<b>" + nombre + "</b>  <size=70%><color=#b9a6d6>SHIFT o clic derecho</color></size>\n" +
+        textoDash.text = "<b>" + nombre + "</b>  <size=70%><color=#b9a6d6>" + EntradaJuego.TextoEspecial + "</color></size>\n" +
                          "<size=65%>" + desc + " Los puntos especiales se ganan derrotando jefes.</size>";
 
         if (tienda.DashComprado)
@@ -444,7 +475,7 @@ public class TiendaUI : MonoBehaviour
         cb.normalColor = color;
         cb.highlightedColor = Color.Lerp(color, Color.white, 0.18f);
         cb.pressedColor = Color.Lerp(color, Color.black, 0.25f);
-        cb.selectedColor = color;
+        cb.selectedColor = Color.Lerp(color, Color.white, 0.18f);   // se ve qué botón tiene el cursor del mando
         cb.disabledColor = Color.Lerp(color, Color.black, 0.45f);
         cb.fadeDuration = 0.05f;
         b.colors = cb;

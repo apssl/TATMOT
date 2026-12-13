@@ -54,7 +54,7 @@ public class movimientotanque : MonoBehaviour
     private Vector2 movimiento;
     private Vector2 direccionApuntado = Vector2.right;
     private float proximoDisparo, proximoEspecial, ajusteAlcance;
-    private bool shiftAnterior, derechoAnterior;
+    private bool shiftAnterior, derechoAnterior, mandoAnterior;
 
     private bool dashActivo;
     private float finDash;
@@ -118,19 +118,32 @@ public class movimientotanque : MonoBehaviour
     {
         if (Time.timeScale == 0f) return;
 
-        Vector3 posicionMouse = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-        Vector2 direccion = posicionMouse - transform.position;
-        if (direccion.sqrMagnitude > 0.0001f) direccionApuntado = direccion.normalized;
+        // Apuntado: stick derecho si lo último que tocaste fue el mando, ratón en caso contrario
+        Vector2 direccion;
+        if (EntradaJuego.UsandoMando || Mouse.current == null)
+        {
+            Vector2 stick = EntradaJuego.ApuntadoMando;
+            if (stick.sqrMagnitude > 0.0001f) direccionApuntado = stick.normalized;
+            direccion = direccionApuntado;   // al soltar el stick se mantiene la última dirección
+        }
+        else
+        {
+            Vector3 posicionMouse = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+            direccion = posicionMouse - transform.position;
+            if (direccion.sqrMagnitude > 0.0001f) direccionApuntado = direccion.normalized;
+        }
 
         float angulo = Mathf.Atan2(direccion.y, direccion.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, 0f, angulo + offsetRotacion);
 
         // Especial: Shift o clic derecho (flanco detectado a mano: no depende del modo de actualización del Input System)
-        bool shiftAhora = Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
-        bool derechoAhora = Mouse.current.rightButton.isPressed;
-        bool pulsado = (shiftAhora && !shiftAnterior) || (derechoAhora && !derechoAnterior);
+        bool shiftAhora = EntradaJuego.EspecialTeclado;
+        bool derechoAhora = EntradaJuego.EspecialRaton;
+        bool mandoAhora = EntradaJuego.EspecialMando;   // A, LT o LB
+        bool pulsado = (shiftAhora && !shiftAnterior) || (derechoAhora && !derechoAnterior) || (mandoAhora && !mandoAnterior);
         shiftAnterior = shiftAhora;
         derechoAnterior = derechoAhora;
+        mandoAnterior = mandoAhora;
 
         if (pulsado)
         {
@@ -145,7 +158,7 @@ public class movimientotanque : MonoBehaviour
             }
         }
 
-        if (Mouse.current.leftButton.isPressed && Time.time >= proximoDisparo)
+        if ((EntradaJuego.DisparoRaton || EntradaJuego.DisparoMando) && Time.time >= proximoDisparo)
         {
             Disparar();
             proximoDisparo = Time.time + 1f / disparosPorSegundo;
